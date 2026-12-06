@@ -1,0 +1,12 @@
+venv/
+__pycache__/
+*.pyc
+data/raw/*
+data/tiles/*
+outputs/checkpoints/*
+!data/raw/.gitkeep
+!data/tiles/.gitkeep
+!outputs/checkpoints/.gitkeep
+.vscode/
+*.egg-info/
+.DS_Store

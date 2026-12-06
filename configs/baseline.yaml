@@ -1,0 +1,46 @@
+# Базовый конфиг решения HuBMAP - Hacking the Kidney
+# Правь эти значения под свои данные/железо — код читает их через src/utils/config.py
+
+paths:
+  raw_dir: "data/raw"              # скачанный датасет Kaggle (scripts/setup_data.py)
+  tiles_dir: "data/tiles"          # кэш нарезанных тайлов (src/data/prepare.py)
+  checkpoints_dir: "outputs/checkpoints"
+  logs_dir: "outputs/logs"         # history_foldN.csv по эпохам
+  submission_path: "outputs/submission.csv"
+
+data:
+  tile_size: 512
+  overlap: 64                      # перекрытие тайлов в пикселях
+  tissue_threshold: 0.1            # минимальная доля "ткани" в тайле, иначе отбрасывается
+  min_gt_frac: 0.005               # минимальная доля площади гломерул в тайле, чтобы он попал в выборку
+  bg_ratio: 0.15                   # доля фоновых тайлов (ткань без GT) — против ложных срабатываний
+  n_folds: 5                       # group k-fold по пациенту/WSI
+  fold: 0                          # какой fold использовать как валидацию в этом запуске
+
+model:
+  encoder_name: "efficientnet_b2"  # имя энкодера из timm
+  pretrained: true
+  aspp_dilations: [1, 6, 12, 18]
+  decoder_channels: [256, 128, 64, 32]
+
+train:
+  seed: 42
+  batch_size: 8
+  num_workers: 4
+  epochs: 30
+  lr: 0.0003
+  weight_decay: 0.00001
+  warmup_epochs: 1.0               # линейный разгон LR
+  lr_min: 0.02                     # cosine annealing до lr * lr_min
+  grad_clip: 5.0
+  patience: 8                      # early stopping по val Dice (0 = выключен)
+  keep_top: 3                      # сколько лучших чекпоинтов хранить (заметка 05)
+  bce_weight: 0.5
+  dice_weight: 0.5
+  amp: true                        # mixed precision (только на CUDA)
+  device: "cuda"                   # "cuda" или "cpu" (автоматически деградирует до cpu)
+
+inference:
+  tta: true                        # test-time augmentation (гориз./верт. флипы)
+  threshold: 0.5
+  min_component_area: 1500         # удалять связные компоненты меньше N px (ложные срабатывания)
